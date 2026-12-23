@@ -4,70 +4,139 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Painel Admin — Riot Eyes</title>
+    <meta name="theme-color" content="#151515">
+    <title>Painel — Riot Eyes!</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="adm.css">
     <script src="vendor/supabase.js"></script>
     <script src="supabase-config.js"></script>
 </head>
-<body>
+<body class="adm">
     <header class="adm-topo">
-        <h1>Painel de controle — shows e pedidos</h1>
-        <button id="sair" class="adm-sair" type="button" hidden>Sair</button>
+        <a class="adm-marca" href="index.html" aria-label="Ir para o site">
+            <img src="img/riotbrand.png" alt="Riot Eyes!" height="46">
+            <span>Painel</span>
+        </a>
+        <div class="adm-topo__dir">
+            <a class="adm-ver-site" href="index.html" target="_blank" rel="noopener">Ver o site ↗</a>
+            <span id="usuario" class="adm-usuario" hidden></span>
+            <button id="sair" class="adm-btn-sec" type="button" hidden>Sair</button>
+        </div>
     </header>
 
-    <!-- LOGIN -->
-    <section id="loginBox" class="admin-box adm-login" hidden>
-        <h2>Entrar</h2>
-        <form id="loginForm" class="admin-form">
-            <label class="sr-only" for="loginEmail">Usuário ou e-mail</label>
-            <input type="text" id="loginEmail" placeholder="Usuário ou e-mail" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-            <label class="sr-only" for="loginSenha">Senha</label>
-            <input type="password" id="loginSenha" placeholder="Senha" autocomplete="current-password" required>
-            <button type="submit" class="admin-btn">ENTRAR</button>
-            <p id="loginMsg" class="adm-msg" aria-live="polite"></p>
-        </form>
-        <p class="adm-sub">Use a mesma conta do hub. Esqueceu a senha? Recupere em hub-lobby.vercel.app.</p>
-    </section>
-
-    <!-- PAINEL -->
-    <div id="painel" class="admin-layout" hidden>
-        <!-- COLUNA 1: SHOWS -->
-        <div class="admin-box">
-            <h2>1. Agenda de shows</h2>
-
-            <form id="addShowForm" class="admin-form">
-                <label class="adm-label" for="showData">Data do show</label>
-                <input type="date" id="showData" required>
-                <input type="text" id="showHorario" placeholder="Horário (ex: 21h)" maxlength="20">
-                <input type="text" id="showTitulo" placeholder="Título" maxlength="120" required>
-                <input type="text" id="showLocal" placeholder="Local" maxlength="160" required>
-                <input type="text" id="showDetalhes" placeholder="Detalhes (ex: 1º lote R$ 20 · Na porta R$ 30)" maxlength="300">
-                <input type="text" id="showImagemUrl" placeholder="Imagem (https://... ou img/arquivo.webp)">
-                <input type="url" id="showLinkIngresso" placeholder="Link dos ingressos (https://...)">
-                <button type="submit" class="admin-btn">+ ADICIONAR SHOW</button>
-                <p id="showMsg" class="adm-msg" aria-live="polite"></p>
+    <main class="adm-main">
+        <!-- LOGIN -->
+        <section id="loginBox" class="admin-box adm-login" hidden>
+            <h2>Entrar no painel</h2>
+            <form id="loginForm" class="admin-form">
+                <label class="sr-only" for="loginEmail">Usuário ou e-mail</label>
+                <input type="text" id="loginEmail" placeholder="Usuário ou e-mail" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                <label class="sr-only" for="loginSenha">Senha</label>
+                <input type="password" id="loginSenha" placeholder="Senha" autocomplete="current-password" required>
+                <button type="submit" class="admin-btn">ENTRAR</button>
+                <p id="loginMsg" class="adm-msg" aria-live="polite"></p>
             </form>
+            <p class="adm-sub">Esqueceu a senha? Quem é do hub recupera em hub-lobby.vercel.app.</p>
+        </section>
 
-            <h3>Shows cadastrados</h3>
-            <div id="showsAdminList"></div>
-        </div>
+        <!-- PAINEL -->
+        <div id="painel" hidden>
+            <!-- RESUMO -->
+            <section class="adm-stats" aria-label="Resumo">
+                <article class="adm-stat adm-stat--destaque">
+                    <span class="adm-stat__rotulo">Próximo show</span>
+                    <strong id="statProximo" class="adm-stat__valor">—</strong>
+                    <span id="statProximoSub" class="adm-stat__sub">&nbsp;</span>
+                </article>
+                <article class="adm-stat">
+                    <span class="adm-stat__rotulo">Shows na agenda</span>
+                    <strong id="statShows" class="adm-stat__valor">0</strong>
+                    <span class="adm-stat__sub">de hoje em diante</span>
+                </article>
+                <article class="adm-stat">
+                    <span class="adm-stat__rotulo">Pedidos de música</span>
+                    <strong id="statPedidos" class="adm-stat__valor">0</strong>
+                    <span id="statPedidosSub" class="adm-stat__sub">&nbsp;</span>
+                </article>
+            </section>
 
-        <!-- COLUNA 2: PEDIDOS -->
-        <div class="admin-box">
-            <div class="adm-cabeca">
-                <h2>2. Pedidos de músicas</h2>
-                <div class="adm-acoes">
-                    <button id="atualizarPedidos" class="adm-btn-sec" type="button">Atualizar</button>
-                    <button id="zerarPedidos" class="adm-btn-sec adm-btn-sec--perigo" type="button">Zerar</button>
-                </div>
+            <div class="admin-layout">
+                <!-- SHOWS -->
+                <section class="admin-box" aria-labelledby="tituloShows">
+                    <div class="adm-cabeca">
+                        <h2 id="tituloShows">Agenda de shows</h2>
+                    </div>
+
+                    <form id="addShowForm" class="admin-form adm-form-show">
+                        <h3 id="formTitulo" class="adm-form-titulo">Novo show</h3>
+
+                        <div class="adm-linha">
+                            <div class="adm-campo">
+                                <label for="showData">Data</label>
+                                <input type="date" id="showData" required>
+                            </div>
+                            <div class="adm-campo">
+                                <label for="showHorario">Horário</label>
+                                <input type="text" id="showHorario" placeholder="21h" maxlength="20">
+                            </div>
+                        </div>
+
+                        <div class="adm-campo">
+                            <label for="showTitulo">Título</label>
+                            <input type="text" id="showTitulo" placeholder="Paramore Riot Eyes + convidados" maxlength="120" required>
+                        </div>
+
+                        <div class="adm-campo">
+                            <label for="showLocal">Local</label>
+                            <input type="text" id="showLocal" placeholder="Casa da Felicidade · Rio Vermelho, Salvador" maxlength="160" required>
+                        </div>
+
+                        <div class="adm-campo">
+                            <label for="showDetalhes">Detalhes <small>(aparece no card)</small></label>
+                            <input type="text" id="showDetalhes" placeholder="1º lote R$ 20 · Na porta R$ 30" maxlength="300">
+                        </div>
+
+                        <div class="adm-campo">
+                            <label for="showImagemUrl">Imagem do card <small>(https://… ou img/arquivo.webp)</small></label>
+                            <div class="adm-imagem">
+                                <input type="text" id="showImagemUrl" placeholder="img/show-casa-da-felicidade.webp">
+                                <img id="imgPreview" class="adm-preview" alt="" hidden>
+                            </div>
+                        </div>
+
+                        <div class="adm-campo">
+                            <label for="showLinkIngresso">Link dos ingressos <small>(https://…)</small></label>
+                            <input type="url" id="showLinkIngresso" placeholder="https://loja.infinitepay.io/…">
+                        </div>
+
+                        <div class="adm-botoes">
+                            <button type="submit" id="showSalvar" class="admin-btn">+ ADICIONAR SHOW</button>
+                            <button type="button" id="showCancelar" class="adm-btn-sec" hidden>Cancelar edição</button>
+                        </div>
+                    </form>
+
+                    <h3 class="adm-subtitulo">Shows cadastrados</h3>
+                    <div id="showsAdminList" class="adm-lista"></div>
+                </section>
+
+                <!-- PEDIDOS -->
+                <section class="admin-box" aria-labelledby="tituloPedidos">
+                    <div class="adm-cabeca">
+                        <h2 id="tituloPedidos">Pedidos de música</h2>
+                        <div class="adm-acoes">
+                            <button id="atualizarPedidos" class="adm-btn-sec" type="button">Atualizar</button>
+                            <button id="copiarPedidos" class="adm-btn-sec" type="button">Copiar lista</button>
+                            <button id="zerarPedidos" class="adm-btn-sec adm-btn-sec--perigo" type="button">Zerar</button>
+                        </div>
+                    </div>
+                    <div id="songsRankingList" class="adm-lista"><p class="adm-vazio">Carregando pedidos...</p></div>
+                </section>
             </div>
-            <p id="pedidosMsg" class="adm-msg" aria-live="polite"></p>
-            <div id="songsRankingList"><p class="adm-vazio">Carregando pedidos...</p></div>
         </div>
-    </div>
+    </main>
 
+    <div id="toasts" class="toasts" aria-live="polite"></div>
     <script src="adm.js"></script>
 </body>
 </html>
