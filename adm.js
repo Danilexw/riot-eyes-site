@@ -57,8 +57,11 @@
     $('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         msg('loginMsg', 'Entrando...', 'info');
+        // Usuário simples (ex.: adminriot) vira e-mail interno; e-mail completo continua valendo.
+        let usuario = $('loginEmail').value.trim();
+        if (!usuario.includes('@')) usuario = usuario.toLowerCase() + '@riot-eyes.local';
         const { error } = await db.auth.signInWithPassword({
-            email: $('loginEmail').value.trim(),
+            email: usuario,
             password: $('loginSenha').value
         });
         if (error) { msg('loginMsg', 'E-mail ou senha incorretos.', 'erro'); return; }
