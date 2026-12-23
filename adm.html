@@ -3,98 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Painel Admin — Riot Eyes</title>
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        .admin-layout {
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 20px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
-        @media (max-width: 800px) { .admin-layout { grid-template-columns: 1fr; } }
-        
-        .admin-box {
-            background: #202020;
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid #333;
-        }
-        .admin-box h2 {
-            color: #f24720;
-            margin-bottom: 20px;
-            font-size: 20px;
-            text-transform: uppercase;
-            border-bottom: 2px solid #f24720;
-            padding-bottom: 8px;
-        }
-        .admin-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
-        .admin-form input { padding: 12px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
-        .admin-btn { padding: 12px; background: #f24720; color: #fff; border: none; font-weight: bold; cursor: pointer; border-radius: 6px; }
-        .admin-btn:hover { background: #d33814; }
-        .admin-btn--danger { background: #c0392b; padding: 6px 12px; }
-        .show-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #151515; margin-bottom: 10px; border-radius: 6px; }
-        
-        /* Ranking de Músicas */
-        .song-rank-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            background: #151515;
-            margin-bottom: 8px;
-            border-radius: 6px;
-            border-left: 4px solid #f24720;
-        }
-        .song-count {
-            background: #f24720;
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 13px;
-        }
-    </style>
+    <link rel="stylesheet" href="adm.css">
+    <script src="vendor/supabase.js"></script>
+    <script src="supabase-config.js"></script>
 </head>
 <body>
-    <div style="text-align: center; margin-top: 30px;">
-        <h1 style="font-family: Arial, sans-serif; font-size: 28px;">PAINEL DE CONTROLE DE SHOWS E PEDIDOS</h1>
-        <p style="color: #888;">Acesso direto ativado</p>
-    </div>
+    <header class="adm-topo">
+        <h1>Painel de controle — shows e pedidos</h1>
+        <button id="sair" class="adm-sair" type="button" hidden>Sair</button>
+    </header>
 
-    <div class="admin-layout">
-        <!-- COLUNA 1: GERENCIAR SHOWS -->
+    <!-- LOGIN -->
+    <section id="loginBox" class="admin-box adm-login" hidden>
+        <h2>Entrar</h2>
+        <form id="loginForm" class="admin-form">
+            <label class="sr-only" for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" placeholder="E-mail" autocomplete="username" required>
+            <label class="sr-only" for="loginSenha">Senha</label>
+            <input type="password" id="loginSenha" placeholder="Senha" autocomplete="current-password" required>
+            <button type="submit" class="admin-btn">ENTRAR</button>
+            <p id="loginMsg" class="adm-msg" aria-live="polite"></p>
+        </form>
+        <p class="adm-sub">Use a mesma conta do hub. Esqueceu a senha? Recupere em hub-lobby.vercel.app.</p>
+    </section>
+
+    <!-- PAINEL -->
+    <div id="painel" class="admin-layout" hidden>
+        <!-- COLUNA 1: SHOWS -->
         <div class="admin-box">
-            <h2>1. Agenda de Shows</h2>
-            
+            <h2>1. Agenda de shows</h2>
+
             <form id="addShowForm" class="admin-form">
-                <input type="text" id="showDia" placeholder="Dia" required>
-                <input type="text" id="showMes" placeholder="Mês" required>
-                <input type="text" id="showTitulo" placeholder="Título" required>
-                <input type="text" id="showLocal" placeholder="Local" required>
-                <input type="text" id="showImagemUrl" placeholder="URL da imagem (ex: https://... ou img/show.jpg)">
-                <!-- Campo do Link de Ingresso -->
-                <input type="text" id="showLinkIngresso" placeholder="Link de compra de ingressos (ex: https://sympla.com.br/...)">
+                <label class="adm-label" for="showData">Data do show</label>
+                <input type="date" id="showData" required>
+                <input type="text" id="showHorario" placeholder="Horário (ex: 21h)" maxlength="20">
+                <input type="text" id="showTitulo" placeholder="Título" maxlength="120" required>
+                <input type="text" id="showLocal" placeholder="Local" maxlength="160" required>
+                <input type="text" id="showDetalhes" placeholder="Detalhes (ex: 1º lote R$ 20 · Na porta R$ 30)" maxlength="300">
+                <input type="text" id="showImagemUrl" placeholder="Imagem (https://... ou img/arquivo.webp)">
+                <input type="url" id="showLinkIngresso" placeholder="Link dos ingressos (https://...)">
                 <button type="submit" class="admin-btn">+ ADICIONAR SHOW</button>
+                <p id="showMsg" class="adm-msg" aria-live="polite"></p>
             </form>
 
-            <h3>Shows Cadastrados</h3>
-            <div id="showsAdminList" style="margin-top:15px;"></div>
+            <h3>Shows cadastrados</h3>
+            <div id="showsAdminList"></div>
         </div>
 
-        <!-- COLUNA 2: MÚSICAS MAIS PEDIDAS -->
+        <!-- COLUNA 2: PEDIDOS -->
         <div class="admin-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="margin: 0; border: none; padding: 0;">2. Pedidos de Músicas</h2>
-                <button onclick="carregarMusicasAdmin()" style="background: #333; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Atualizar</button>
+            <div class="adm-cabeca">
+                <h2>2. Pedidos de músicas</h2>
+                <div class="adm-acoes">
+                    <button id="atualizarPedidos" class="adm-btn-sec" type="button">Atualizar</button>
+                    <button id="zerarPedidos" class="adm-btn-sec adm-btn-sec--perigo" type="button">Zerar</button>
+                </div>
             </div>
-            
-            <div id="songsRankingList">
-                <p style="color:#777;">Carregando pedidos...</p>
-            </div>
+            <p id="pedidosMsg" class="adm-msg" aria-live="polite"></p>
+            <div id="songsRankingList"><p class="adm-vazio">Carregando pedidos...</p></div>
         </div>
     </div>
 

@@ -3,20 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Riot Eyes! — Paramore Cover em Salvador/BA">
-    <title>Riot Eyes! | Paramore Cover — Salvador/BA</title>
+    <meta name="description" content="Riot Eyes! — Paramore Cover em Salvador/BA. Veja a agenda de shows, garanta seu ingresso e peça a música que não pode faltar no setlist.">
+    <meta name="theme-color" content="#151515">
+    <link rel="canonical" href="https://riot-eyes-site.vercel.app/">
+    <link rel="icon" type="image/png" href="favicon.png">
 
-    <!-- Font Preload -->
-    <link rel="preload" href="fonts/Riot.ttf" as="font" type="font/ttf" crossorigin>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Riot Eyes!">
+    <meta property="og:title" content="Riot Eyes! | Paramore Cover — Salvador/BA">
+    <meta property="og:description" content="Agenda de shows, ingressos e pedidos de música da Riot Eyes!, banda cover de Paramore em Salvador.">
+    <meta property="og:url" content="https://riot-eyes-site.vercel.app/">
+    <meta property="og:image" content="https://riot-eyes-site.vercel.app/img/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Riot Eyes! | Paramore Cover — Salvador/BA</title>
 
     <!-- Estilos -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Supabase SDK (Banco de Dados) -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- Lenis (Smooth Scroll em todo o site) -->
-    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+    <!-- Bibliotecas hospedadas no próprio site (versão fixa, sem depender de CDN) -->
+    <script src="vendor/supabase.js" defer></script>
+    <script src="vendor/lenis.min.js" defer></script>
+    <script src="supabase-config.js" defer></script>
 </head>
 
 <body>
@@ -62,14 +73,6 @@
                 <div class="agenda-grid" id="agendaGrid">
                     <!-- Preenchido automaticamente via script.js -->
                 </div>
-
-                <!-- Link Sublinhado Animado -->
-                <a class="more-link" href="#agenda">
-                    <span>VER TODOS OS SHOWS →</span>
-                    <svg class="scribble-underline" viewBox="0 0 200 15" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M 2,8 Q 50,1 100,10 T 198,5 M 10,13 Q 80,6 170,12" fill="none" stroke="#f24720" stroke-width="3.5" stroke-linecap="round"/>
-                    </svg>
-                </a>
             </div>
         </section>
 
@@ -93,13 +96,14 @@
                         <form id="songRequestForm">
                             <label class="sr-only" for="songInput">Digite a música</label>
                             <input
-                                id="songInput"
+                                id="songInput" maxlength="80"
                                 name="song"
                                 type="text"
                                 placeholder="Digite a música"
                                 autocomplete="off"
                                 required
                             >
+                            <input type="text" id="songWebsite" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
                             <button type="submit" class="paper-button-img">
                                 <img src="img/btn-enviar.png" alt="ENVIAR">
                                 <svg class="scribble-underline" viewBox="0 0 200 15" preserveAspectRatio="none" aria-hidden="true">
@@ -160,10 +164,10 @@
     </main>
 
     <footer class="footer">
-        <p></p>
+        <p>© Riot Eyes! · Salvador/BA</p>
     </footer>
 
     <!-- JS Principal (Interações, Lenis Scroll e integração com Supabase) -->
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 </html>

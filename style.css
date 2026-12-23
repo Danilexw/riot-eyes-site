@@ -1,6 +1,6 @@
 @font-face {
     font-family: "Riot";
-    src: url("fonts/Riot.ttf") format("truetype");
+    src: url("fonts/RIOTfont1.ttf") format("truetype");
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -122,7 +122,7 @@ button:hover .scribble-underline path,
     inset: 0;
     z-index: -3;
     background:
-        url(img/riotbanner.png)
+        url(img/riotbanner.webp)
         center / cover no-repeat;
     filter: grayscale(1) contrast(1.35);
 }
@@ -249,8 +249,7 @@ button:hover .scribble-underline path,
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(135deg, rgba(244, 85, 35, .98), rgba(236, 75, 29, .82)),
-        url("assets/show.jpg") center / cover no-repeat;
+        linear-gradient(135deg, rgba(244, 85, 35, .98), rgba(236, 75, 29, .82));
     background-blend-mode: multiply;
 }
 
@@ -699,7 +698,7 @@ button:hover .scribble-underline path,
        2. IMAGEM DE FUNDO
        ------------------------------------------------------------- */
     .hero__background {
-        background-image: url('img/banner-mobile.png');
+        background-image: url('img/banner-mobile.webp');
         background-repeat: no-repeat;
         background-size: 125%;
         background-position: 50% 65%;
@@ -893,3 +892,74 @@ button:hover .scribble-underline path,
     }
 }
 
+/* =========================
+   AJUSTES (agenda, formulário, acessibilidade)
+========================= */
+.show-card--link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.show-card__meta {
+    font-style: normal !important;
+    font-size: 12px !important;
+    opacity: .92;
+    margin-top: 2px;
+}
+
+.show-card__cta {
+    display: inline-block;
+    margin-top: 8px;
+    font-weight: bold;
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: .04em;
+}
+
+.form-feedback { color: #444; }
+.form-feedback.is-ok { color: #19702f; font-weight: 700; }
+.form-feedback.is-erro { color: #b3301a; font-weight: 700; }
+.form-feedback.is-info { color: #555; }
+
+/* campo-isca contra robôs: invisível para pessoas */
+.hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Card de show: texto legível sobre o cartaz e sem bater na data */
+.show-card--active { min-height: 290px; }
+
+.show-card--active .show-card__info {
+    padding: 56px 100px 16px 16px;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .88) 46%);
+}
+
+.show-card--active .show-card__info h3 {
+    font-size: 17px;
+    line-height: 1.15;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+}
+
+.show-card--active .date-badge { z-index: 6; text-shadow: 0 2px 8px rgba(0, 0, 0, .55); }

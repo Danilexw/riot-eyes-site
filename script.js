@@ -1,145 +1,201 @@
 // ==========================================
-// CONFIGURAÇÃO DO SUPABASE
-// (Substitua pelas suas chaves do Supabase)
+// RIOT EYES! — site público
+// Banco: hub-global (schema site_riot_eyes). Config em supabase-config.js
 // ==========================================
-const SUPABASE_URL = "https://qexitutlfmtdczuzcvaq.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFleGl0dXRsZm10ZGN6dXpjdmFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyMjgxMjQsImV4cCI6MjEwNDgwNDEyNH0.yr3eBCRtIud6hD9V99KgfZ-FOox0RNVXGKIQfSMfBG4";
-const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+(function () {
+    'use strict';
 
-// ==========================================
-// 1. ROLAGEM SUAVE (LENIS SMOOTH SCROLL)
-// ==========================================
-const lenis = new Lenis({
-    duration: 1.2, // Duração da rolagem (quanto maior, mais suave/lento)
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Curva de aceleração
-    smoothWheel: true,
-    touchMultiplier: 2
-});
-
-function raf(time) {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
-}
-requestAnimationFrame(raf);
-
-// Navegação suave nos links internos (#agenda, #musica, #contato) via Lenis
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        
-        if (targetId === '#') return;
-
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
-            lenis.scrollTo(targetElement, {
-                offset: 0,
-                duration: 1.5
-            });
-        }
+    const { url, key, schema } = window.RIOT_CONFIG;
+    // O visitante não faz login: não guardamos sessão nenhuma no navegador.
+    const db = window.supabase.createClient(url, key, {
+        db: { schema },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });
-});
 
-// ==========================================
-// 2. BUSCA E RENDERIZAÇÃO DA AGENDA
-// ==========================================
-async function carregarAgenda() {
-    const agendaGrid = document.getElementById('agendaGrid');
-    if (!agendaGrid) return;
+    // ==========================================
+    // 1. ROLAGEM SUAVE (LENIS) — com plano B
+    // ==========================================
+    const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lenis = null;
 
-    const { data: shows, error } = await _supabase
-        .from('shows')
-        .select('*')
-        .order('id', { ascending: true });
-
-    if (error) {
-        console.error('Erro ao buscar agenda:', error);
-        return;
+    if (typeof window.Lenis === 'function' && !reduzMovimento) {
+        lenis = new window.Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            touchMultiplier: 2
+        });
+        const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
     }
 
-    agendaGrid.innerHTML = '';
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+            const alvo = anchor.getAttribute('href');
+            if (!alvo || alvo === '#') return;
+            const elemento = document.querySelector(alvo);
+            if (!elemento) return;
+            e.preventDefault();
+            if (lenis) {
+                lenis.scrollTo(elemento, { offset: 0, duration: 1.5 });
+            } else {
+                elemento.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
+            }
+        });
+    });
 
-    const totalCards = Math.max(3, shows ? shows.length : 0);
+    // ==========================================
+    // 2. AGENDA
+    // ==========================================
+    const DOODLES = `
+        <div class="card-scribbles" aria-hidden="true">
+            <svg class="doodle doodle--top" viewBox="0 0 80 50">
+                <path d="M 5,30 L 40,5 M 35,35 L 75,10 M 10,10 C 20,40 60,0 70,35" fill="none" stroke="#f24720" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <svg class="doodle doodle--bottom" viewBox="0 0 120 30">
+                <path d="M 5,15 Q 35,2 65,22 T 115,8 M 15,24 Q 60,10 100,26" fill="none" stroke="#f24720" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+        </div>`;
 
-    for (let i = 0; i < totalCards; i++) {
-        if (shows && shows[i]) {
-            const show = shows[i];
-            
-            const bgInline = show.imagem_url
-                ? `style="background-image: linear-gradient(135deg, rgba(244, 85, 35, .82), rgba(236, 75, 29, .70)), url('${show.imagem_url}'); background-size: cover; background-position: center;"`
-                : '';
+    const GRADIENTE = 'linear-gradient(135deg, rgba(244, 85, 35, .82), rgba(236, 75, 29, .70))';
 
-            // Se tiver link de ingresso, transforma o card em um link <a> clicável que abre em nova aba
-            const tag = show.link_ingresso ? 'a' : 'article';
-            const attrHref = show.link_ingresso ? `href="${show.link_ingresso}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit; cursor:pointer;"` : '';
+    // Hoje, no fuso de Salvador (YYYY-MM-DD)
+    function hojeISO() {
+        return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bahia' });
+    }
 
-            const cardHTML = `
-                <${tag} ${attrHref} class="show-card show-card--active">
-                    <div class="show-card__image" role="img" aria-label="Arte do show" ${bgInline}></div>
+    // Só aceita links https (o banco também valida isso)
+    function linkSeguro(valor) {
+        try {
+            const u = new URL(valor);
+            return u.protocol === 'https:' ? u.href : null;
+        } catch (_) { return null; }
+    }
 
-                    <div class="card-scribbles" aria-hidden="true">
-                        <svg class="doodle doodle--top" viewBox="0 0 80 50">
-                            <path d="M 5,30 L 40,5 M 35,35 L 75,10 M 10,10 C 20,40 60,0 70,35" fill="none" stroke="#f24720" stroke-width="3" stroke-linecap="round"/>
-                        </svg>
-                        <svg class="doodle doodle--bottom" viewBox="0 0 120 30">
-                            <path d="M 5,15 Q 35,2 65,22 T 115,8 M 15,24 Q 60,10 100,26" fill="none" stroke="#f24720" stroke-width="3.5" stroke-linecap="round"/>
-                        </svg>
-                    </div>
+    function el(tag, classe, texto) {
+        const e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (texto != null) e.textContent = texto;
+        return e;
+    }
 
-                    <div class="date-badge">
-                        <strong>${show.dia}</strong>
-                        <span>${show.mes}</span>
-                    </div>
+    function criarCard(show) {
+        const ingresso = show.link_ingresso ? linkSeguro(show.link_ingresso) : null;
+        const card = el(ingresso ? 'a' : 'article', 'show-card show-card--active');
 
-                    <div class="show-card__info">
-                        <h3>${show.titulo}</h3>
-                        <p><img src="img/local.png" alt="" class="icon-local"> ${show.local}</p>
-                        ${show.link_ingresso ? '<span style="display:inline-block; margin-top:8px; font-weight:bold; color:#f24720; font-size:12px;">GARANTIR INGRESSO ↗</span>' : ''}
-                    </div>
-                </${tag}>
-            `;
-            agendaGrid.insertAdjacentHTML('beforeend', cardHTML);
-        } else {
-            const emptyCardHTML = `
-                <article class="show-card show-card--empty">
-                    <span>Em breve</span>
-                </article>
-            `;
-            agendaGrid.insertAdjacentHTML('beforeend', emptyCardHTML);
+        if (ingresso) {
+            card.href = ingresso;
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+            card.classList.add('show-card--link');
+            card.setAttribute('aria-label', `${show.titulo}, ${show.dia} ${show.mes}. Garantir ingresso (abre em nova aba)`);
+        }
+
+        const imagem = el('div', 'show-card__image');
+        imagem.setAttribute('role', 'img');
+        imagem.setAttribute('aria-label', `Arte do show ${show.titulo}`);
+        if (show.imagem_url) {
+            const src = String(show.imagem_url).replace(/"/g, '%22');
+            imagem.style.backgroundImage = `${GRADIENTE}, url("${src}")`;
+            imagem.style.backgroundSize = 'cover';
+            imagem.style.backgroundPosition = 'center';
+        }
+        card.appendChild(imagem);
+        card.insertAdjacentHTML('beforeend', DOODLES);
+
+        const badge = el('div', 'date-badge');
+        badge.append(el('strong', null, show.dia), el('span', null, show.mes));
+        card.appendChild(badge);
+
+        const info = el('div', 'show-card__info');
+        info.appendChild(el('h3', null, show.titulo));
+
+        const local = el('p');
+        const icone = document.createElement('img');
+        icone.src = 'img/local.png';
+        icone.alt = '';
+        icone.className = 'icon-local';
+        local.append(icone, ' ' + show.local);
+        info.appendChild(local);
+
+        if (show.detalhes) info.appendChild(el('p', 'show-card__meta', show.detalhes));
+        if (ingresso) info.appendChild(el('span', 'show-card__cta', 'GARANTIR INGRESSO ↗'));
+        card.appendChild(info);
+        return card;
+    }
+
+    function criarCardVazio() {
+        const card = el('article', 'show-card show-card--empty');
+        card.appendChild(el('span', null, 'Em breve'));
+        return card;
+    }
+
+    async function carregarAgenda() {
+        const grid = document.getElementById('agendaGrid');
+        if (!grid) return;
+
+        // Mostra os shows de hoje em diante (e os sem data cadastrada)
+        const { data, error } = await db
+            .from('shows')
+            .select('*')
+            .or(`data_evento.is.null,data_evento.gte.${hojeISO()}`)
+            .order('data_evento', { ascending: true, nullsFirst: false })
+            .order('id', { ascending: true });
+
+        if (error) console.error('Erro ao buscar agenda:', error.message);
+
+        const shows = data || [];
+        grid.replaceChildren();
+        const total = Math.max(3, shows.length);
+        for (let i = 0; i < total; i++) {
+            grid.appendChild(shows[i] ? criarCard(shows[i]) : criarCardVazio());
         }
     }
-}
 
-// ==========================================
-// 3. ENVIO DE PEDIDO DE MÚSICA
-// ==========================================
-const songForm = document.getElementById('songRequestForm');
-if (songForm) {
-    songForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
+    // ==========================================
+    // 3. PEDIDO DE MÚSICA
+    // ==========================================
+    const form = document.getElementById('songRequestForm');
+    if (form) {
         const input = document.getElementById('songInput');
         const feedback = document.getElementById('formFeedback');
-        const nomeMusica = input.value.trim();
+        const botao = form.querySelector('button[type="submit"]');
+        const isca = document.getElementById('songWebsite'); // campo escondido: só robô preenche
+        const ESPERA_MS = 8000;
 
-        if (!nomeMusica) return;
-
-        feedback.style.color = "#fff";
-        feedback.innerText = "Enviando...";
-
-        const { error } = await _supabase
-            .from('pedidos_musica')
-            .insert([{ nome_musica: nomeMusica }]);
-
-        if (error) {
-            feedback.style.color = "#f24720";
-            feedback.innerText = "Erro ao enviar pedido. Tente novamente.";
-        } else {
-            feedback.style.color = "#00ff88";
-            feedback.innerText = "Música enviada com sucesso! 🤘";
-            input.value = '';
+        function aviso(msg, tipo) {
+            feedback.textContent = msg;
+            feedback.className = 'form-feedback' + (tipo ? ' is-' + tipo : '');
         }
-    });
-}
 
-// Inicializa a agenda assim que o HTML carregar
-document.addEventListener('DOMContentLoaded', carregarAgenda);
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isca && isca.value) { aviso('Música enviada com sucesso! 🤘', 'ok'); form.reset(); return; }
+
+            const nome = input.value.replace(/\s+/g, ' ').trim();
+            if (nome.length < 2) { aviso('Digite o nome da música.', 'erro'); return; }
+            if (nome.length > 80) { aviso('Nome muito longo (máx. 80 letras).', 'erro'); return; }
+
+            const ultimo = Number(sessionStorage.getItem('riot_ultimo_pedido') || 0);
+            if (Date.now() - ultimo < ESPERA_MS) { aviso('Calma! Espere alguns segundos para pedir outra.', 'erro'); return; }
+
+            botao.disabled = true;
+            aviso('Enviando...', 'info');
+
+            const { error } = await db.from('pedidos_musica').insert([{ nome_musica: nome }]);
+
+            botao.disabled = false;
+            if (error) {
+                aviso(error.code === 'P0001'
+                    ? 'Muita gente pedindo agora. Tente de novo em instantes!'
+                    : 'Erro ao enviar pedido. Tente novamente.', 'erro');
+            } else {
+                sessionStorage.setItem('riot_ultimo_pedido', String(Date.now()));
+                aviso('Música enviada com sucesso! 🤘', 'ok');
+                input.value = '';
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', carregarAgenda);
+})();

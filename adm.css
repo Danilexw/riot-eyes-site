@@ -1,0 +1,41 @@
+/* Painel admin — Riot Eyes! */
+.adm-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 1000px; margin: 30px auto 0; padding: 0 20px; }
+.adm-topo h1 { font-family: Arial, sans-serif; font-size: 24px; }
+.adm-sair { background: #333; color: #fff; border: 0; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+
+.admin-layout { max-width: 1000px; margin: 30px auto 60px; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+@media (max-width: 800px) { .admin-layout { grid-template-columns: 1fr; } }
+.admin-layout[hidden], .admin-box[hidden] { display: none; }
+
+.admin-box { background: #202020; padding: 25px; border-radius: 12px; border: 1px solid #333; }
+.admin-box h2 { color: #f24720; margin-bottom: 20px; font-size: 20px; text-transform: uppercase; border-bottom: 2px solid #f24720; padding-bottom: 8px; }
+.admin-box h3 { margin-top: 6px; }
+.adm-login { max-width: 420px; margin: 40px auto; }
+
+.admin-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+.admin-form input { padding: 12px; border-radius: 6px; border: 1px solid #444; background: #111; color: #fff; }
+.admin-form input:focus { outline: 2px solid #f24720; }
+.adm-label { color: #aaa; font-size: 13px; }
+
+.admin-btn { padding: 12px; background: #f24720; color: #fff; border: none; font-weight: bold; cursor: pointer; border-radius: 6px; }
+.admin-btn:hover { background: #d33814; }
+.admin-btn--danger { background: #c0392b; padding: 6px 12px; flex-shrink: 0; }
+
+.show-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; background: #151515; margin-bottom: 10px; border-radius: 6px; }
+.adm-sub { color: #888; font-size: 12px; }
+.adm-link { color: #f24720; font-size: 12px; text-decoration: underline; }
+.adm-vazio { color: #777; }
+
+.adm-cabeca { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.adm-cabeca h2 { margin: 0; border: none; padding: 0; }
+.adm-acoes { display: flex; gap: 8px; }
+.adm-btn-sec { background: #333; color: #fff; border: 0; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.adm-btn-sec--perigo { background: #7a2018; }
+
+.song-rank-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: #151515; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #f24720; }
+.song-nome { font-weight: bold; color: #fff; overflow-wrap: anywhere; }
+.song-count { background: #f24720; color: #fff; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 13px; white-space: nowrap; }
+
+.adm-msg { min-height: 18px; font-size: 13px; color: #aaa; }
+.adm-msg.is-ok { color: #00ff88; }
+.adm-msg.is-erro { color: #ff7a59; }
